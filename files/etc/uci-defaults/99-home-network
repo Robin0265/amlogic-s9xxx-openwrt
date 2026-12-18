@@ -1,0 +1,29 @@
+#!/bin/sh
+
+# LAN configuration
+uci set network.lan.proto='static'
+
+uci -q delete network.lan.ipaddr
+uci -q delete network.lan.netmask
+
+uci add_list network.lan.ipaddr='192.168.42.1/24'
+
+# DHCP configuration
+# 192.168.42.2 and .3 are reserved for APs
+# Dynamic pool from .4 through .254
+
+uci set dhcp.lan.ignore='0'
+uci set dhcp.lan.start='4'
+uci set dhcp.lan.limit='251'
+uci set dhcp.lan.leasetime='12h'
+
+# Disable flow offloading for initial testing
+uci set firewall.@defaults[0].flow_offloading='0'
+uci set firewall.@defaults[0].flow_offloading_hw='0'
+
+# Save configuration
+uci commit network
+uci commit dhcp
+uci commit firewall
+
+exit 0
